@@ -43,6 +43,7 @@ The app uses a hybrid approach:
 - Offline / fallback: The app provides local explanations if the API is unavailable
 
 This approach improves flexibility compared to fixed logic-based responses and helps provide more natural explanations to the user.
+<img width="426" height="696" alt="image" src="https://github.com/user-attachments/assets/8c133ecc-6030-4483-b47f-60925ce3c244" />
 
 ## Privacy and Data Handling
 
@@ -63,6 +64,14 @@ The user interface is built using XML layouts and Material Design components suc
 - Information grouped into sections to reduce cognitive load
 
 The aim was to create a simple and trustworthy interface suitable for a healthcare-related app.
+<img width="354" height="795" alt="image" src="https://github.com/user-attachments/assets/7f2bf5ea-b6a6-4759-8c7a-40def0fc6deb" />
+<img width="392" height="800" alt="image" src="https://github.com/user-attachments/assets/70c980d2-88c2-45ec-925f-1bbedf8054c4" />
+<img width="420" height="484" alt="image" src="https://github.com/user-attachments/assets/f898bc61-c145-4c54-9dad-335d54dbb8c4" />
+<img width="509" height="913" alt="image" src="https://github.com/user-attachments/assets/e182453a-0e05-4f46-b498-a4c39b870a8a" />
+
+<img width="417" height="695" alt="image" src="https://github.com/user-attachments/assets/9c9232fb-3980-4c6c-baf6-ca53eea9bf86" />
+
+
 ## History Sharing Feature
 
 The History screen includes a Share button for each saved item. This allows users to share dental explanations or tooth information using Android’s native sharing system (`Intent.ACTION_SEND`). Each shared message includes the history item title, explanation, and “Shared from DentalEasy App”.
@@ -75,6 +84,8 @@ The History screen includes a Share button for each saved item. This allows user
 - Target SDK: 36 (Android 16)
 
 Git was used to track development progress and manage version control.
+![Uploading image.png…]()
+
 
 ## Safety Handling
 
