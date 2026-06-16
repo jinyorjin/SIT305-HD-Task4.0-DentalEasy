@@ -3,6 +3,11 @@
 ------------------------>
 
 <img width="940" height="513" alt="image" src="https://github.com/user-attachments/assets/68e534a6-92e0-4cda-8347-01691de29598" />
+Presentation video link (10 minutes)
+https://youtu.be/FafJZcS5ZI8
+
+App demo video link (show the app running)
+https://youtu.be/KioFgjrOvnM
 
 
 In the initial proposal, an on-device LLM architecture (e.g., Llama or Gemini Nano) was planned to support offline functionality and improved privacy.
