@@ -1,8 +1,4 @@
-<img width="300" height="500" alt="image" src="https://github.com/user-attachments/assets/a8848293-3c11-413b-824a-de236ee842f5" />
 
------------------------->
-
-<img width="940" height="513" alt="image" src="https://github.com/user-attachments/assets/68e534a6-92e0-4cda-8347-01691de29598" />
 Presentation video link (10 minutes)
 https://youtu.be/FafJZcS5ZI8
 
