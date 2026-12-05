@@ -116,3 +116,58 @@ This ensures compatibility with newer Android navigation systems, including pred
 - **LruCache optimization**: Repeated searches for the same dental term are served instantly from memory via `LruCache`, reducing network costs and dramatically improving response speed.
 - **Network pre-check**: By checking the device's network state before calling the Gemini API, offline users receive immediate local fallback results instead of waiting for long connection timeouts.
 - **Result status handling**: The app clearly distinguishes the source of the explanation (`AI_SUCCESS`, `CACHE_HIT`, `OFFLINE_FALLBACK`, `API_ERROR_FALLBACK`, `SAFETY_REFUSAL`). This allows the UI to show informative feedback (e.g., Toast messages) so users understand exactly why they might be seeing local information instead of an AI response.
+
+- ## AWS Serverless Integration (December 2026)
+
+After finishing my university project, I decided to continue working on DentalEasy to gain more hands-on experience with AWS.
+
+The original app called the Gemini API directly from Android. Although the API key was not committed to GitHub, it could still be extracted from the APK. I wanted to improve this by moving the AI processing to an AWS backend.
+
+### AWS Services Used
+
+- **AWS Lambda** – Handles backend logic and calls the Gemini API.
+- **API Gateway** – Connects the Android app to Lambda and validates access tokens.
+- **AWS Secrets Manager** – Stores the Gemini API key securely.
+- **Amazon Cognito** – Handles user sign-in and authentication.
+- **IAM** – Manages access permissions between AWS services.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    A[Android App] -->|Sign in| B[Amazon Cognito]
+    B -->|Access Token| A
+    A -->|HTTPS Request + Token| C[API Gateway]
+    C --> D[AWS Lambda]
+    D -->|Retrieve API Key| E[Secrets Manager]
+    D <-->|Request / Response| F[Gemini API]
+    D --> C
+    C --> A
+    A -->|Offline or API Error| G[Local Fallback]
+```
+
+### Changes Made
+
+- Removed the Gemini API key from the Android app.
+- Added Cognito sign-in using Authorization Code Flow with PKCE.
+- Added encrypted session storage using Android Keystore.
+- Implemented token refresh and error handling.
+- Kept the existing local search, caching, history and dental safety checks.
+
+### Testing
+
+- Successfully built the Android APK.
+- Passed unit and Android instrumentation tests.
+- Confirmed that API Gateway rejects requests without an access token (HTTP 401).
+- Confirmed Cognito authorization endpoint and PKCE support.
+- End-to-end sign-in and authenticated API testing are still in progress.
+
+### Privacy
+
+User search input may be sent to AWS and Google Gemini for processing. The app is not fully offline, but local explanations are available when the API is unavailable.
+
+### What I Learned
+
+The most challenging part was understanding how authentication works between the Android app, Cognito and API Gateway, particularly access tokens and token refresh.
+
+Working on this project helped me better understand how AWS services work together and how to improve the security of an existing application.
