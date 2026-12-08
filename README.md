@@ -1,173 +1,259 @@
+# DentalEasy – AI-Powered Dental Education App
 
-Presentation video link (10 minutes)
-https://youtu.be/FafJZcS5ZI8
+DentalEasy is an Android application designed to help patients understand dental terminology and post-operative instructions in plain English.
 
-App demo video link (show the app running)
-https://youtu.be/KioFgjrOvnM
+Originally developed as a university project, the application was later extended with an AWS serverless backend to improve security and gain hands-on cloud experience.
 
+## Demo Videos
 
-In the initial proposal, an on-device LLM architecture (e.g., Llama or Gemini Nano) was planned to support offline functionality and improved privacy.
+- [Presentation Video (10 minutes)](https://youtu.be/FafJZcS5ZI8)
+- [App Demo Video](https://youtu.be/KioFgjrOvnM)
 
-However, during implementation, a hybrid approach using the Google Gemini API was selected instead. This decision was made due to the limitations of running on-device models within the available development time and environment.
+## AWS Serverless Version (December 2026)
 
-The current system sends user input to the Gemini API for processing and provides fallback local responses when the API is unavailable. Therefore, the application is not fully offline, and some data may leave the device during AI processing.
-# DentalEasy: Project Objectives and Technical Approach
-Integration mode: Hybrid
+The updated version uses AWS Lambda, API Gateway, Amazon Cognito, Secrets Manager and IAM to securely manage AI requests and user authentication.
 
-The Android app sends user input to the Google Gemini API for AI-generated dental explanations. If the API is unavailable, the app uses local fallback responses. The AI feature is not fully offline because Gemini API requires a network connection.
+[View AWS Serverless Implementation](https://github.com/jinyorjin/SIT305-HD-Task4.0-DentalEasy/tree/aws-serverless)
+
 ## Primary Purpose
 
-The main goal of DentalEasy is to simplify dental communication. Clinical terms and post-operative instructions can often be difficult for patients to understand. This app translates professional dental terminology into plain English to help improve patient understanding and reduce anxiety.
+The main goal of DentalEasy is to simplify dental communication. Clinical terms and post-operative instructions can often be difficult for patients to understand.
+
+The app provides explanations of professional dental terminology in plain English to help improve patient understanding and reduce anxiety.
 
 ## Technical Scope
 
-This project was developed using Java to provide a stable and reliable Android environment. I used Java’s object-oriented structure to organise the code clearly and make it easier to manage user input and application logic, especially when handling health-related information.
+The application was developed using Java and Android Studio. Java's object-oriented structure was used to organise the code and separate user interface, application logic and data handling.
+
+### Technologies Used
+
+- Java (JDK 17)
+- Android Studio
+- XML and Material Design
+- MVVM Architecture
+- Google Gemini API
+- Gradle
+- Git and GitHub
+- AWS Lambda
+- Amazon API Gateway
+- Amazon Cognito
+- AWS Secrets Manager
+- AWS IAM
 
 ## Architecture (MVVM)
 
-The app follows a basic MVVM (Model-View-ViewModel) structure.
+The application follows a basic MVVM (Model-View-ViewModel) architecture.
 
-- The UI (Activities) is separated from the logic (ViewModel)
-- This prevents the code from becoming difficult to maintain
-- ViewModel helps preserve data during configuration changes such as screen rotation
+- Activities manage the user interface.
+- ViewModel manages application logic and UI state.
+- Data providers handle network requests and local data.
+- ViewModel helps preserve data during configuration changes such as screen rotation.
 
-This structure also makes the app easier to extend in the future.
+This separation makes the application easier to maintain and extend.
 
 ## LLM Integration (Gemini)
 
-This app integrates a Generative AI feature using the Google Gemini API.
+The initial proposal considered an on-device LLM, such as Llama or Gemini Nano, to support offline functionality and privacy.
 
-When a user searches for a dental term, the input may be sent to the Gemini API, which generates a simplified explanation in plain language. The response is then displayed in the app.
+However, due to development time and environment limitations, a hybrid approach using the Google Gemini API was selected.
 
-The app uses a hybrid approach:
-- Online: Gemini API generates dynamic responses
-- Offline / fallback: The app provides local explanations if the API is unavailable
+The application supports:
 
-This approach improves flexibility compared to fixed logic-based responses and helps provide more natural explanations to the user.
-<img width="426" height="696" alt="image" src="https://github.com/user-attachments/assets/8c133ecc-6030-4483-b47f-60925ce3c244" />
+- **Online mode:** Gemini generates dental explanations in plain English.
+- **Local mode:** The app provides predefined explanations when the user is signed out, offline or unable to access the AI service in the AWS version.
 
-## Privacy and Data Handling
+The application is not fully offline because AI-generated responses require an internet connection.
 
-This app uses the Google Gemini API for AI-generated explanations.
-
-- User search input may be sent to Google's servers for processing
-- No personal data is stored permanently within the app
-- The API key is stored locally in `local.properties` and is not included in the repository
-
-The app is designed for educational purposes only and does not provide medical diagnosis or treatment advice.
+<img width="426" height="696" alt="DentalEasy AI explanation" src="https://github.com/user-attachments/assets/8c133ecc-6030-4483-b47f-60925ce3c244" />
 
 ## UI/UX Design
 
-The user interface is built using XML layouts and Material Design components such as CardView.
+The user interface was built using XML layouts and Material Design components such as CardView.
 
-- Clean and simple layout for readability
-- Easy navigation between features (search, category, history)
-- Information grouped into sections to reduce cognitive load
+- Clean and simple layout for readability.
+- Easy navigation between search, categories and history.
+- Information grouped into sections to reduce cognitive load.
 
-The aim was to create a simple and trustworthy interface suitable for a healthcare-related app.
-<img width="354" height="795" alt="image" src="https://github.com/user-attachments/assets/7f2bf5ea-b6a6-4759-8c7a-40def0fc6deb" />
-<img width="392" height="800" alt="image" src="https://github.com/user-attachments/assets/70c980d2-88c2-45ec-925f-1bbedf8054c4" />
-<img width="420" height="484" alt="image" src="https://github.com/user-attachments/assets/f898bc61-c145-4c54-9dad-335d54dbb8c4" />
-<img width="509" height="913" alt="image" src="https://github.com/user-attachments/assets/e182453a-0e05-4f46-b498-a4c39b870a8a" />
+The aim was to create a simple and trustworthy interface suitable for a healthcare-related application.
 
-<img width="417" height="695" alt="image" src="https://github.com/user-attachments/assets/9c9232fb-3980-4c6c-baf6-ca53eea9bf86" />
-
+<img width="354" height="795" alt="DentalEasy app screen" src="https://github.com/user-attachments/assets/7f2bf5ea-b6a6-4759-8c7a-40def0fc6deb" />
+<img width="392" height="800" alt="DentalEasy app screen" src="https://github.com/user-attachments/assets/70c980d2-88c2-45ec-925f-1bbedf8054c4" />
+<img width="420" height="484" alt="DentalEasy app screen" src="https://github.com/user-attachments/assets/f898bc61-c145-4c54-9dad-335d54dbb8c4" />
+<img width="509" height="913" alt="DentalEasy app screen" src="https://github.com/user-attachments/assets/e182453a-0e05-4f46-b498-a4c39b870a8a" />
+<img width="417" height="695" alt="DentalEasy app screen" src="https://github.com/user-attachments/assets/9c9232fb-3980-4c6c-baf6-ca53eea9bf86" />
 
 ## History Sharing Feature
 
-The History screen includes a Share button for each saved item. This allows users to share dental explanations or tooth information using Android’s native sharing system (`Intent.ACTION_SEND`). Each shared message includes the history item title, explanation, and “Shared from DentalEasy App”.
+The History screen includes a Share button for each saved item.
 
-## Development Environment
+Users can share dental explanations or tooth information through Android's native sharing system (`Intent.ACTION_SEND`).
 
-- Android Studio (latest stable version)
-- Java (JDK 17)
-- Gradle build system
-- Target SDK: 36 (Android 16)
-
-Git was used to track development progress and manage version control.
-![Uploading image.png…]()
-
+Each shared message includes the item title, explanation and "Shared from DentalEasy App".
 
 ## Safety Handling
 
-Before sending user input to the Gemini API, the app checks for urgent dental keywords such as severe pain, bleeding, swelling, trauma, fever, infection, or abscess.
+Before sending user input for AI processing, the app checks for urgent dental keywords such as severe pain, bleeding, swelling, trauma, fever, infection or abscess.
 
-If any of these keywords are detected, the app does not send the request to Gemini. Instead, it displays a safety message advising the user to contact a dentist or emergency health service.
+If these keywords are detected, the app displays a safety message advising the user to contact a dentist or emergency health service instead of sending the request to Gemini.
 
-This ensures the app remains appropriate for dental literacy use and avoids providing unsafe or misleading advice.
+DentalEasy is designed for educational purposes only and does not provide medical diagnosis or treatment advice.
 
 ## Android 16 Back Navigation Compatibility
 
 DentalEasy supports modern Android back navigation behaviour.
 
-The app enables `android:enableOnBackInvokedCallback="true"` in the AndroidManifest and uses `OnBackPressedDispatcher` with `OnBackPressedCallback` for secondary screens.
+The application uses:
 
-This ensures compatibility with newer Android navigation systems, including predictive back gestures, while maintaining consistent behaviour across all screens.
+- `android:enableOnBackInvokedCallback="true"`
+- `OnBackPressedDispatcher`
+- `OnBackPressedCallback`
 
-## Future Improvements
+This supports compatibility with newer Android navigation systems, including predictive back gestures.
 
-- Improve AI response quality through better prompt design
-- Expand the local knowledge base for improved offline support
-- Improve accessibility features such as font scaling and contrast
+## Technical Improvements
 
-## Technical Improvements 
+- **Repository-style separation:** `DentalViewModel` manages UI state and application logic, while `GeminiAIProvider` handles network communication and `LocalDentalDataSource` manages local knowledge.
 
-- **Repository-style separation**: The `DentalViewModel` is now cleanly separated from data concerns. It coordinates UI state and business logic, while `GeminiAIProvider` handles AI/network communication and JSON parsing, and `LocalDentalDataSource` manages fallback knowledge.
-- **LruCache optimization**: Repeated searches for the same dental term are served instantly from memory via `LruCache`, reducing network costs and dramatically improving response speed.
-- **Network pre-check**: By checking the device's network state before calling the Gemini API, offline users receive immediate local fallback results instead of waiting for long connection timeouts.
-- **Result status handling**: The app clearly distinguishes the source of the explanation (`AI_SUCCESS`, `CACHE_HIT`, `OFFLINE_FALLBACK`, `API_ERROR_FALLBACK`, `SAFETY_REFUSAL`). This allows the UI to show informative feedback (e.g., Toast messages) so users understand exactly why they might be seeing local information instead of an AI response.
+- **LruCache optimisation:** Frequently searched dental terms are cached in memory to reduce repeated API requests and improve response times.
 
-- ## AWS Serverless Integration (December 2026)
+- **Network pre-check:** The app checks network connectivity before making AI requests and uses local explanations when offline.
 
-After finishing my university project, I decided to continue working on DentalEasy to gain more hands-on experience with AWS.
+- **Result status handling:** The application distinguishes between AI responses, cached results, local fallback and safety-related responses.
 
-The original app called the Gemini API directly from Android. Although the API key was not committed to GitHub, it could still be extracted from the APK. I wanted to improve this by moving the AI processing to an AWS backend.
+---
+
+## AWS Serverless Integration (December 2026)
+
+After completing my university project, I decided to continue working on DentalEasy to gain more hands-on experience with AWS.
+
+The original application called the Gemini API directly from Android. Although the API key was excluded from GitHub, it could still be extracted from the APK.
+
+To improve security, I moved the AI processing to an AWS serverless backend and added user authentication.
 
 ### AWS Services Used
 
-- **AWS Lambda** – Handles backend logic and calls the Gemini API.
-- **API Gateway** – Connects the Android app to Lambda and validates access tokens.
-- **AWS Secrets Manager** – Stores the Gemini API key securely.
-- **Amazon Cognito** – Handles user sign-in and authentication.
-- **IAM** – Manages access permissions between AWS services.
+| AWS Service | Purpose |
+|---|---|
+| AWS Lambda | Processes requests and calls the Gemini API |
+| Amazon API Gateway | Provides an HTTPS endpoint and validates access tokens |
+| Amazon Cognito | Manages user authentication and access tokens |
+| AWS Secrets Manager | Stores the Gemini API key outside the Android application |
+| AWS IAM | Controls access permissions between AWS services |
 
-### Architecture
+AWS Region: Asia Pacific (Melbourne) – `ap-southeast-4`
+
+### AWS Architecture
 
 ```mermaid
 flowchart TD
-    A[Android App] -->|Sign in| B[Amazon Cognito]
+    A[DentalEasy Android App]
+    B[Amazon Cognito]
+    C[Amazon API Gateway]
+    D[AWS Lambda]
+    E[AWS Secrets Manager]
+    F[Google Gemini API]
+    G[Local Dental Data]
+
+    A -->|User Sign-in| B
     B -->|Access Token| A
-    A -->|HTTPS Request + Token| C[API Gateway]
-    C --> D[AWS Lambda]
-    D -->|Retrieve API Key| E[Secrets Manager]
-    D <-->|Request / Response| F[Gemini API]
-    D --> C
-    C --> A
-    A -->|Offline or API Error| G[Local Fallback]
+    A -->|HTTPS Request + Access Token| C
+    C -->|JWT Validation and Authorised Request| D
+    D -->|Retrieve API Key| E
+    D <-->|AI Request and Response| F
+    D -->|Response| C
+    C -->|Dental Explanation| A
+    A -->|Signed Out, Offline or API Error| G
 ```
 
-### Changes Made
+### Security Improvements
 
-- Removed the Gemini API key from the Android app.
-- Added Cognito sign-in using Authorization Code Flow with PKCE.
+- Removed the Gemini API key from the Android application.
+- Stored the API key in AWS Secrets Manager.
+- Configured IAM permissions so Lambda can retrieve the required secret.
+- Added Cognito authentication using Authorization Code Flow with PKCE.
+- Configured an API Gateway JWT authorizer to validate access tokens.
 - Added encrypted session storage using Android Keystore.
-- Implemented token refresh and error handling.
-- Kept the existing local search, caching, history and dental safety checks.
+- Implemented automatic access token refresh and error handling.
+- Preserved local search functionality for unauthenticated users.
 
-### Testing
+### Why I Chose a Serverless Architecture
 
-- Successfully built the Android APK.
-- Passed unit and Android instrumentation tests.
-- Confirmed that API Gateway rejects requests without an access token (HTTP 401).
-- Confirmed Cognito authorization endpoint and PKCE support.
-- End-to-end sign-in and authenticated API testing are still in progress.
+I chose AWS Lambda because the application only needs backend processing when a user requests an AI explanation.
 
-### Privacy
+This avoids maintaining an always-running server and allows the backend to scale with demand.
 
-User search input may be sent to AWS and Google Gemini for processing. The app is not fully offline, but local explanations are available when the API is unavailable.
+API Gateway provides a managed HTTPS endpoint, while Cognito and Secrets Manager help separate authentication and API credentials from the Android application.
+
+### End-to-End Testing
+
+The updated application was tested using the Pixel_9 Android emulator.
+
+| Test | Result |
+|---|---|
+| Android APK build | Passed |
+| Unit test | Passed |
+| Android instrumentation test | Passed |
+| Unauthenticated API request | HTTP 401 – Passed |
+| Cognito sign-in | Passed |
+| Session persistence after app restart | Passed |
+| Authenticated Gemini AI response | Passed |
+| Automatic access token refresh | Passed |
+| Cognito sign-out and Android callback | Passed |
+| Local search after sign-out | Passed |
+
+A fresh search for "Gingivitis" returned **Source: Gemini** while signed in and **Source: Local** after signing out.
+
+The token refresh test also confirmed that Cognito issued a replacement access token and that the subsequent AI request succeeded.
+
+The Cognito logout redirect was corrected and successfully tested.
+
+API responses were verified directly from the Android application. Direct correlation with Lambda execution logs and inspection of API Gateway integration metadata were limited by the permissions of the local AWS role.
+
+### Privacy and Data Handling
+
+In the original university version, the Gemini API key was configured through `local.properties`.
+
+In the AWS serverless version, the API key is stored in AWS Secrets Manager and is no longer included in the Android application.
+
+- User search input may be sent to AWS and Google Gemini for AI processing.
+- Authentication sessions are stored using Android Keystore-based encryption.
+- Search history is stored locally on the device.
+- Local explanations remain available without authentication or internet access.
+- The application does not provide medical diagnosis or treatment advice.
 
 ### What I Learned
 
-The most challenging part was understanding how authentication works between the Android app, Cognito and API Gateway, particularly access tokens and token refresh.
+The most challenging part of this project was understanding how authentication works between the Android application, Cognito and API Gateway, particularly access tokens, token refresh and redirect URLs.
 
-Working on this project helped me better understand how AWS services work together and how to improve the security of an existing application.
+I also learned how IAM permissions and Secrets Manager can be used to protect API credentials and how serverless services can work together to support an existing application.
+
+This project helped me gain practical experience in cloud architecture, application security, authentication and troubleshooting.
+
+### AWS Implementation
+
+- [AWS Serverless Branch](https://github.com/jinyorjin/SIT305-HD-Task4.0-DentalEasy/tree/aws-serverless)
+- [AWS Migration Commit](https://github.com/jinyorjin/SIT305-HD-Task4.0-DentalEasy/commit/b25f9d8945b37728be4d326918e3fafb066f048b)
+
+---
+
+## Development Environment
+
+- Android Studio
+- Java (JDK 17)
+- Gradle
+- Target SDK: 36 (Android 16)
+- Android Emulator (Pixel_9)
+- Git and GitHub
+
+## Future Improvements
+
+- Improve AI response quality through better prompt design.
+- Expand the local dental knowledge base.
+- Improve accessibility, including font scaling and contrast.
+- Add CloudWatch monitoring and alarms.
+- Manage AWS resources using Infrastructure as Code.
+- Automate build and deployment using CI/CD.
+
+## Disclaimer
+
+DentalEasy is an educational application designed to improve dental literacy. It is not a substitute for professional dental advice, diagnosis or treatment.
