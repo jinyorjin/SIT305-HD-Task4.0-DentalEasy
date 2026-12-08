@@ -15,6 +15,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.eunjin.dentaleasy.ai.AIProvider;
 import com.eunjin.dentaleasy.ai.GeminiAIProvider;
+import com.eunjin.dentaleasy.auth.CognitoSession;
 import com.eunjin.dentaleasy.data.LocalDentalDataSource;
 import com.eunjin.dentaleasy.models.ExplanationResult;
 
@@ -55,7 +56,7 @@ public class DentalViewModel extends AndroidViewModel {
 
     public DentalViewModel(@NonNull Application application) {
         super(application);
-        this.aiProvider = new GeminiAIProvider();
+        this.aiProvider = new GeminiAIProvider(application);
         this.localDataSource = new LocalDentalDataSource();
         // Cache up to 20 successful results to prevent repeated network calls
         this.resultCache = new LruCache<>(20);
@@ -123,6 +124,10 @@ public class DentalViewModel extends AndroidViewModel {
             return new ExplanationResult(EMERGENCY_LITERACY_REFUSAL_MESSAGE);
         }
 
+        if (!CognitoSession.get(getApplication()).isSignedIn()) {
+            return localDataSource.findBestMatch(term, ExplanationResult.Status.LOCAL_FALLBACK);
+        }
+
         // 2. Cache Check: Return cached result immediately (reduce network cost)
         ExplanationResult cachedResult = resultCache.get(normalizedTerm);
         if (cachedResult != null) {
@@ -142,7 +147,7 @@ public class DentalViewModel extends AndroidViewModel {
             return localDataSource.findBestMatch(term, ExplanationResult.Status.OFFLINE_FALLBACK);
         }
 
-        // 4. API Call: Request explanation from Gemini
+        // 4. API Call: Request explanation through API Gateway
         ExplanationResult aiResult = aiProvider.explainTerm(term);
         
         if (aiResult != null && aiResult.getStatus() == ExplanationResult.Status.AI_SUCCESS) {

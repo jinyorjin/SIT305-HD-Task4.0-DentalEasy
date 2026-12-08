@@ -1,12 +1,16 @@
 package com.eunjin.dentaleasy.ai;
 
-import com.eunjin.dentaleasy.BuildConfig;
+import android.content.Context;
+import android.util.Log;
+
+import com.eunjin.dentaleasy.auth.CognitoSession;
 import com.eunjin.dentaleasy.models.ExplanationResult;
 
-import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -14,140 +18,95 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/**
- * GeminiAIProvider handles API calls to Google Gemini.
- * It strictly focuses on network logic and JSON parsing, separating these concerns from ViewModel.
- */
+/** Requests dental explanations through the authenticated DentalEasy HTTP API. */
 public class GeminiAIProvider implements AIProvider {
+    private static final String TAG = "GeminiAIProvider";
+    private static final String ENDPOINT =
+            "https://2k6gzgatqg.execute-api.ap-southeast-4.amazonaws.com/default/dentaleasy-ai-function";
+    private static final String SAFETY_NOTE =
+            "This is general information only. Please see a dentist for personal advice.";
 
-    private static final String GEMINI_MODEL = "gemini-3-flash-preview";
-    private static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
-    private static final String SAFETY_NOTE = "This is general information only. Please see a dentist for personal advice.";
+    private final CognitoSession session;
+
+    public GeminiAIProvider(Context context) {
+        session = CognitoSession.get(context);
+    }
 
     @Override
     public ExplanationResult explainTerm(String term) {
-        String geminiAnswer = requestGeminiExplanation(term);
-
-        if (isUsefulGeminiResponse(geminiAnswer)) {
-            return new ExplanationResult(
-                    geminiAnswer.trim(),
-                    "Source: Gemini AI response.",
-                    SAFETY_NOTE,
-                    "Gemini",
-                    "High",
-                    ExplanationResult.Status.AI_SUCCESS
-            );
+        String accessToken = session.accessToken(null);
+        if (accessToken == null) {
+            return null;
         }
-        
-        // Return null if API fails or response is not useful,
-        // allowing the ViewModel to handle the fallback logic.
+        try {
+            byte[] request = new JSONObject().put("question", term).toString()
+                    .getBytes(StandardCharsets.UTF_8);
+            String answer;
+            try {
+                answer = requestExplanation(request, accessToken);
+            } catch (UnauthorizedException e) {
+                accessToken = session.accessToken(accessToken);
+                if (accessToken == null) {
+                    return null;
+                }
+                answer = requestExplanation(request, accessToken);
+            }
+            if (isUsefulGeminiResponse(answer)) {
+                return new ExplanationResult(answer.trim(), "Source: Gemini AI response.",
+                        SAFETY_NOTE, "Gemini", "High", ExplanationResult.Status.AI_SUCCESS);
+            }
+        } catch (UnauthorizedException e) {
+            session.rejectAccessToken(accessToken);
+            Log.w(TAG, "Dental API rejected a refreshed session");
+        } catch (IOException | JSONException e) {
+            Log.w(TAG, "Dental API request or response failed");
+        }
         return null;
     }
 
-    private String requestGeminiExplanation(String question) {
-        String apiKey = BuildConfig.GEMINI_API_KEY;
-        if (apiKey == null || apiKey.trim().isEmpty()) {
-            return null;
-        }
-
-        HttpURLConnection connection = null;
+    private String requestExplanation(byte[] request, String accessToken)
+            throws IOException, JSONException, UnauthorizedException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(ENDPOINT).openConnection();
         try {
-            URL url = new URL(GEMINI_BASE_URL + GEMINI_MODEL + ":generateContent?key=" + apiKey);
-            connection = (HttpURLConnection) url.openConnection();
+            connection.setInstanceFollowRedirects(false);
             connection.setRequestMethod("POST");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(15000);
+            connection.setConnectTimeout(10_000);
+            connection.setReadTimeout(30_000);
             connection.setDoOutput(true);
+            connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-
-            JSONObject body = new JSONObject();
-            JSONArray contents = new JSONArray();
-            JSONObject content = new JSONObject();
-            JSONArray parts = new JSONArray();
-
-            String prompt = "You are a dental learning assistant.\n"
-                    + "Explain the following dental topic in simple, beginner-friendly language.\n"
-                    + "Do NOT diagnose or provide personal treatment advice.\n"
-                    + "Always include:\n"
-                    + "'" + SAFETY_NOTE + "'\n\n"
-                    + "Topic: " + question;
-
-            parts.put(new JSONObject().put("text", prompt));
-            content.put("parts", parts);
-            contents.put(content);
-            body.put("contents", contents);
-
-            try (OutputStream os = connection.getOutputStream()) {
-                os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(request);
             }
 
-            int responseCode = connection.getResponseCode();
-            if (responseCode < 200 || responseCode >= 300) {
+            int code = connection.getResponseCode();
+            if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                throw new UnauthorizedException();
+            }
+            if (code < 200 || code >= 300) {
+                // Forbidden, throttled, and server errors fall back without retrying the POST.
+                Log.w(TAG, "Dental API returned HTTP " + code);
                 return null;
             }
-
-            StringBuilder responseBuilder = new StringBuilder();
+            StringBuilder response = new StringBuilder();
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    responseBuilder.append(line);
+                    response.append(line);
                 }
             }
-
-            return extractGeminiText(responseBuilder.toString());
-        } catch (Exception e) {
-            return null;
+            Object answer = new JSONObject(response.toString()).opt("answer");
+            return answer instanceof String ? (String) answer : null;
         } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
+            connection.disconnect();
         }
     }
 
-    private String extractGeminiText(String rawResponse) {
-        try {
-            JSONObject json = new JSONObject(rawResponse);
-            JSONArray candidates = json.optJSONArray("candidates");
-            if (candidates == null || candidates.length() == 0) {
-                return null;
-            }
-
-            JSONObject firstCandidate = candidates.optJSONObject(0);
-            if (firstCandidate == null) {
-                return null;
-            }
-
-            JSONObject content = firstCandidate.optJSONObject("content");
-            if (content == null) {
-                return null;
-            }
-
-            JSONArray parts = content.optJSONArray("parts");
-            if (parts == null || parts.length() == 0) {
-                return null;
-            }
-
-            StringBuilder text = new StringBuilder();
-            for (int i = 0; i < parts.length(); i++) {
-                JSONObject part = parts.optJSONObject(i);
-                if (part != null) {
-                    String piece = part.optString("text", "").trim();
-                    if (!piece.isEmpty()) {
-                        if (text.length() > 0) text.append("\n");
-                        text.append(piece);
-                    }
-                }
-            }
-            return text.toString().trim();
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private boolean isUsefulGeminiResponse(String geminiAnswer) {
-        if (geminiAnswer == null) return false;
-        String cleaned = geminiAnswer.trim();
+    private boolean isUsefulGeminiResponse(String answer) {
+        if (answer == null) return false;
+        String cleaned = answer.trim();
         if (cleaned.isEmpty()) return false;
         String lower = cleaned.toLowerCase(Locale.US);
         return !lower.contains("i cannot help with that")
@@ -155,4 +114,6 @@ public class GeminiAIProvider implements AIProvider {
                 && !lower.contains("unable to provide")
                 && !lower.equals("null");
     }
+
+    private static final class UnauthorizedException extends Exception {}
 }

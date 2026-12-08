@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">DentalEasy</string>
+    <string name="auth_sign_in">Sign in for AI explanations</string>
+    <string name="auth_sign_out">Sign out</string>
+    <string name="auth_signing_in">Completing sign-in…</string>
+    <string name="auth_sign_in_failed">Sign-in failed. Please try again.</string>
+    <string name="auth_session_expired">Your AI session ended. Sign in again to use AI explanations.</string>
+    <string name="auth_storage_failed">DentalEasy could not save your secure session. Please try again.</string>
+    <string name="auth_browser_required">A browser is required to sign in.</string>
+    <string name="auth_browser_sign_out_failed">Signed out of DentalEasy. Open your browser to end your Cognito session.</string>
 </resources>

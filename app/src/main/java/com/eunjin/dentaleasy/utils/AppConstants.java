@@ -8,7 +8,7 @@ public class AppConstants {
     
     // Privacy and Disclaimer notices
     public static final String MEDICAL_DISCLAIMER = "This app provides general dental information only.";
-    public static final String PRIVACY_NOTE = "🔒 Privacy Note: Currently, all processing runs locally or via secure mock services on this device. No personal health data is saved or transmitted.";
+    public static final String PRIVACY_NOTE = "Online searches send the search text to AWS and Google Gemini. Avoid including personal or health details. Saved history stays on this device.";
 
     // Safety and Emergency rules
     public static final String[] EMERGENCY_KEYWORDS = {"severe bleeding", "can't breathe", "unconscious", "emergency", "choking", "excessive bleeding", "swelling affecting breathing", "trauma"};

@@ -1,6 +1,7 @@
 package com.eunjin.dentaleasy;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -15,11 +16,16 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.eunjin.dentaleasy.auth.CognitoSession;
 import com.eunjin.dentaleasy.utils.AppConstants;
+
+import net.openid.appauth.AuthorizationService;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -34,6 +40,13 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_SAVED_TOOTH_CODE = "saved_tooth_code";
     private static final String KEY_SAVED_TOOTH_INFO = "saved_tooth_info";
     private DentalViewModel viewModel;
+    private AuthorizationService authorizationService;
+    private final ActivityResultLauncher<Intent> signInLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    CognitoSession.get(this).completeSignIn(result.getData());
+                }
+            });
 
     // UI Elements
     private EditText etTerm;
@@ -62,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        setupAccountControls();
 
         // 1. Initialize ViewModel
         viewModel = new ViewModelProvider(this).get(DentalViewModel.class);
@@ -325,6 +339,42 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(this, CategoryDetailActivity.class);
         intent.putExtra(CategoryDetailActivity.EXTRA_CATEGORY_NAME, categoryName);
         startActivity(intent);
+    }
+
+    private void setupAccountControls() {
+        authorizationService = new AuthorizationService(this);
+        CognitoSession session = CognitoSession.get(this);
+        Button accountButton = findViewById(R.id.btnAccount);
+        TextView accountStatus = findViewById(R.id.tvAccountStatus);
+        session.status().observe(this, message -> {
+            accountButton.setText(session.isSignedIn() ? R.string.auth_sign_out : R.string.auth_sign_in);
+            accountButton.setEnabled(message != R.string.auth_signing_in);
+            accountStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
+            if (message != 0) {
+                accountStatus.setText(message);
+            }
+        });
+        accountButton.setOnClickListener(view -> {
+            boolean signingOut = session.isSignedIn();
+            try {
+                if (signingOut) {
+                    startActivity(session.signOut(authorizationService));
+                } else {
+                    signInLauncher.launch(session.signInIntent(authorizationService));
+                }
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, signingOut ? R.string.auth_browser_sign_out_failed
+                        : R.string.auth_browser_required, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (authorizationService != null) {
+            authorizationService.dispose();
+        }
+        super.onDestroy();
     }
 
     private void handleGenerateClick() {
